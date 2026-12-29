@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intern Search &amp; Analytics</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#172733;--line:#cbd6de;--accent:#14746f}
+body{margin:0 auto;max-width:860px;padding:20px;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+input,select,button{font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+button{background:var(--accent);color:#fff;cursor:pointer}
+.stat{flex:1;min-width:120px;background:var(--card);padding:14px;border-radius:8px}
+.stat b{display:block;font-size:28px;color:var(--accent)}
+.bar{display:grid;grid-template-columns:140px 1fr 30px;gap:8px;margin:6px 0}
+.bar i{background:var(--accent);border-radius:4px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+</style></head><body>
+<h1>Intern Search &amp; Analytics</h1>
+<div class="row" id="stats"></div>
+<h2>Interns by domain</h2><div id="chart"></div>
+<div class="row">
+<input id="q" placeholder="Search by name" aria-label="Search by name">
+<select id="domain" aria-label="Domain"><option value="">All domains</option></select>
+<select id="status" aria-label="Status"><option value="">All status</option><option>Active</option><option>Completed</option></select>
+<select id="sort" aria-label="Sort"><option value="name">Sort by name</option><option value="progress">Sort by progress</option></select>
+</div>
+<div class="wrap"><table><thead><tr><th>Name</th><th>Domain</th><th>Status</th><th>Progress</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const data=[
+["Arun","Full Stack","Active",60],["Divya","Data Science","Completed",100],["Karthik","Full Stack","Active",40],
+["Meena","UI/UX","Completed",100],["Rahul","Data Science","Active",75],["Sneha","Full Stack","Completed",100],
+["Vijay","UI/UX","Active",20]].map(([name,domain,status,progress])=>({name,domain,status,progress}));
+const $=id=>document.getElementById(id);
+const domains=[...new Set(data.map(d=>d.domain))];
+domains.forEach(d=>$("domain").add(new Option(d)));
+function render(){
+  const q=$("q").value.trim().toLowerCase(), key=$("sort").value;
+  const list=data.filter(d=>d.name.toLowerCase().includes(q)
+    &&(!$("domain").value||d.domain===$("domain").value)
+    &&(!$("status").value||d.status===$("status").value))
+    .sort((a,b)=>key==="name"?a.name.localeCompare(b.name):b.progress-a.progress);
+  const avg=list.length?Math.round(list.reduce((s,d)=>s+d.progress,0)/list.length):0;
+  $("stats").innerHTML=[["Interns",list.length],["Active",list.filter(d=>d.status==="Active").length],
+    ["Completed",list.filter(d=>d.status==="Completed").length],["Avg progress",avg+"%"]]
+    .map(([l,v])=>`<div class="stat"><b>${v}</b>${l}</div>`).join("");
+  $("chart").innerHTML=domains.map(n=>{const c=list.filter(d=>d.domain===n).length;
+    return `<div class="bar"><span>${n}</span><div><i style="display:block;height:100%;width:${list.length?c/list.length*100:0}%"></i></div><span>${c}</span></div>`}).join("");
+  $("rows").innerHTML=list.map(d=>`<tr><td>${d.name}</td><td>${d.domain}</td><td>${d.status}</td><td>${d.progress}%</td></tr>`).join("")
+    ||'<tr><td colspan="4">No interns found. Change the search or filters.</td></tr>';
+}
+["q","domain","status","sort"].forEach(id=>$(id).addEventListener("input",render));
+render();
+</script></body></html>
